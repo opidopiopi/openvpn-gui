@@ -188,14 +188,36 @@ class OmiProtocol(asyncio.Protocol):
     def recv_line(self, line: str):
         # special case for pkcs11 commands ...
         if self.version < 7 and line.startswith(">PKCS11ID"):
-            value = line[1:].split(":", 1)[1]
-            self._response.append(f"SUCCESS:{value}")
-            self._response_ready.set()
+            self.process_legacy_pkcs11(line)
         elif line.startswith(">"):
             self.recv_notify(line)
         else:
             self._response.append(line)
             self._response_ready.set()
+
+    def process_legacy_pkcs11(self, line: str):
+        value = line[1:].split(":", 1)[1]
+
+        if line.startswith(">PKCS11ID-COUNT"):
+            self._response.append(f"{value}")
+        else:
+            message_pattern = (
+                r"'(?P<index>\d)', ID:'(?P<id>[^']+)', BLOB:'(?P<blob>[^']+)'"
+            )
+
+            match = re.match(message_pattern, value)
+
+            if match:
+                index = match.group("index")
+                token_id = match.group("id")
+                certificate = match.group("blob")
+            else:
+                raise ValueError(f"Faile to parse token: >{line}<")
+
+            self._response.append(f"{index},{token_id},{certificate}")
+
+        self._response.append("END")
+        self._response_ready.set()
 
     def recv_notify(self, line: str):
         if ":" not in line:

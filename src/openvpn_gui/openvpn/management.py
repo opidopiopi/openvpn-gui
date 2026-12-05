@@ -91,7 +91,7 @@ class OpenVPNConnection(client.VPNClient):
     async def pkcs11_tokens(self) -> list[pkcs11_token.PKCS_11_Token]:
         result = await self._connection.queue_command(commands.pkcs11_id_count())
 
-        token_count = int(result.status_text)
+        token_count = int(result.result[0])
         logger.debug(f"token count: {token_count}")
 
         tokens = [commands.pkcs11_id_get(i) for i in range(token_count)]
@@ -99,7 +99,7 @@ class OpenVPNConnection(client.VPNClient):
             *[self._connection.queue_command(command) for command in tokens]
         )
         return list(
-            map(lambda result: pkcs11_token.parse_from(result.status_text), tokens)
+            map(lambda result: pkcs11_token.parse_from(result.result[0]), tokens)
         )
 
     def on_token_input(

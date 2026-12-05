@@ -16,7 +16,15 @@ async def connection() -> OpenVPNConnection:
     return connection
 
 
-async def test_get_pkcs11_ids(connection: OpenVPNConnection):
+async def test_get_pkcs11_ids_old_format(connection: OpenVPNConnection):
+    await connection.send_command("version 6")
+    ids = await connection.pkcs11_tokens()
+
+    assert len(ids) == 1
+
+
+async def test_get_pkcs11_ids_new_format(connection: OpenVPNConnection):
+    await connection.send_command("version 7")
     ids = await connection.pkcs11_tokens()
 
     assert len(ids) == 1

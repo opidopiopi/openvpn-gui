@@ -24,7 +24,7 @@ async def test_pkcs11_id_count_old_format(protocol: omi.OmiProtocol):
     protocol.data_received(f">{response}\r\n".encode())
 
     await result
-    assert result.result().status_text == "1"
+    assert result.result().result[0] == "1"
 
 
 async def test_pkcs11_id_get_old_format(protocol: omi.OmiProtocol):
@@ -34,7 +34,7 @@ async def test_pkcs11_id_get_old_format(protocol: omi.OmiProtocol):
     protocol.data_received(f">{response}\r\n".encode())
 
     await result
-    assert result.result().status_text == "'0', ID:'...', BLOB:'Hello there!'"
+    assert result.result().result[0] == "0,...,Hello there!"
 
 
 async def test_pkcs11_id_count_new_format(protocol: omi.OmiProtocol):
