@@ -187,7 +187,7 @@ class OmiProtocol(asyncio.Protocol):
 
     def recv_line(self, line: str):
         # special case for pkcs11 commands ...
-        if line.startswith(">PKCS11ID"):
+        if self.version < 7 and line.startswith(">PKCS11ID"):
             value = line[1:].split(":", 1)[1]
             self._response.append(f"SUCCESS:{value}")
             self._response_ready.set()

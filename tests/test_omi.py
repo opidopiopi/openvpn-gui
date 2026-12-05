@@ -35,3 +35,26 @@ async def test_pkcs11_id_get_old_format(protocol: omi.OmiProtocol):
 
     await result
     assert result.result().status_text == "'0', ID:'...', BLOB:'Hello there!'"
+
+
+async def test_pkcs11_id_count_new_format(protocol: omi.OmiProtocol):
+    protocol.recv_notify_INFO("OpenVPN Management Interface Version (7)")
+
+    result = protocol.queue_command("pkcs11-id-get 0")
+
+    protocol.data_received("0\r\nEND\r\n".encode())
+
+    await result
+    assert result.result().result[0] == "0"
+
+
+async def test_pkcs11_id_get_new_format(protocol: omi.OmiProtocol):
+    protocol.recv_notify_INFO("OpenVPN Management Interface Version (7)")
+
+    response = ["0,some_id,some_blob", "END", ""]
+    result = protocol.queue_command("pkcs11-id-get 0")
+
+    protocol.data_received("\r\n".join(response).encode())
+
+    await result
+    assert result.result().result[0] == response[0]
