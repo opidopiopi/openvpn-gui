@@ -19,6 +19,14 @@ class OpenVPNConnection(client.VPNClient):
         self._connection: omi_adapter.OmiAdapter
         self._connection_closed: asyncio.Future[bool] = asyncio.Future()
         self._connection_closed.set_result(True)
+        self.callback_management_connected = lambda: None
+        self.callback_state_change = lambda state: None
+        self.callback_pkcs11_id_selection = lambda message, callback: None
+        self.callback_password_input = lambda callback: None
+        self.callback_bytecount = lambda bytecount: None
+        self.callback_add_route = lambda route: None
+        self.callback_log = lambda flag, message: None
+        self.callback_username_input = lambda callback: None
 
     async def connect_to_socket(self, socket: str):
         logger.debug(f"Connecting to {socket} ...")
